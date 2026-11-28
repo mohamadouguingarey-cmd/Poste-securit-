@@ -18,115 +18,71 @@
       --ok: #22c55e;
       --alert: #ef4444;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
       padding: 16px;
-      max-width: 760px;
-      margin: 0 auto;
     }
-
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
     }
-
-    h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    .badge {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
+    h1 { margin: 0; font-size: 1.35rem; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
+      padding: 14px;
       margin-bottom: 16px;
     }
-
-    h2 {
-      font-size: 1rem;
-      margin-bottom: 12px;
-      color: var(--accent);
-    }
-
     label {
       display: block;
       font-size: 0.85rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+      margin-top: 10px;
     }
-
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.95rem;
-      margin-bottom: 12px;
+      font-size: 1rem;
     }
-
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-
+    textarea { min-height: 76px; resize: vertical; }
     button {
-      background: var(--accent);
-      color: var(--accent-text);
+      margin-top: 12px;
+      padding: 10px 16px;
       border: none;
       border-radius: 8px;
-      padding: 11px 16px;
-      font-size: 0.95rem;
+      background: var(--accent);
+      color: var(--accent-text);
       font-weight: 700;
+      font-size: 1rem;
       cursor: pointer;
-      width: 100%;
     }
-
-    button.secondary {
+    .btn-secondary {
       background: transparent;
       color: var(--text);
       border: 1px solid var(--border);
-      margin-top: 8px;
+      margin-left: 8px;
     }
-
     .log-item {
-      border-top: 1px solid var(--border);
-      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
     }
-
-    .log-item:first-child {
-      border-top: none;
-      padding-top: 0;
-    }
-
+    .log-item:last-child { border-bottom: none; }
     .log-meta {
       display: flex;
       justify-content: space-between;
@@ -134,26 +90,147 @@
       color: var(--muted);
       margin-bottom: 4px;
     }
-
-    .statut-ok {
-      color: var(--ok);
-      font-weight: 700;
-    }
-
-    .statut-alerte {
-      color: var(--alert);
-      font-weight: 700;
-    }
-
-    .empty {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
+    .statut-ok { color: var(--ok); font-weight: 700; }
+    .statut-alerte { color: var(--alert); font-weight: 700; }
+    .empty { color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>Poste de sécurité</h1>
-      <div id="clock" style="font-
+      <div id="clock" style="font-size:0.85rem;color:#94a3b8;margin-top:4px;"></div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px 0;font-size:1.05rem;">Nouvelle entrée de main courante</h2>
+    <form id="logForm">
+      <label for="agent">Agent / Chef de poste</label>
+      <input id="agent" type="text" placeholder="Nom ou matricule" required />
+
+      <label for="typeEvent">Type d'événement</label>
+      <select id="typeEvent">
+        <option value="Ronde">Ronde</option>
+        <option value="Accès / Visiteur">Accès / Visiteur</option>
+        <option value="Incident / Alerte">Incident / Alerte</option>
+        <option value="Matériel / Infrastructure">Matériel / Infrastructure</option>
+      </select>
+
+      <label for="statut">Statut</label>
+      <select id="statut">
+        <option value="RAS">RAS (Normal)</option>
+        <option value="Alerte">Alerte / Signalement</option>
+      </select>
+
+      <label for="details">Observations / Détails</label>
+      <textarea id="details" placeholder="Décrire l'événement, heure, zone, mesures prises..." required></textarea>
+
+      <button type="submit">Enregistrer</button>
+      <button type="button" id="exportBtn" class="btn-secondary">Exporter CSV</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px 0;font-size:1.05rem;">Journal du poste</h2>
+    <div id="logList" class="empty">Aucune entrée enregistrée pour le moment.</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "poste_securite_logs_v1";
+    const clockEl = document.getElementById("clock");
+    const formEl = document.getElementById("logForm");
+    const listEl = document.getElementById("logList");
+    const exportBtn = document.getElementById("exportBtn");
+
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleString("fr-FR");
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function getLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function renderLogs() {
+      const logs = getLogs();
+      if (!logs.length) {
+        listEl.className = "empty";
+        listEl.textContent = "Aucune entrée enregistrée pour le moment.";
+        return;
+      }
+      listEl.className = "";
+      listEl.innerHTML = logs.map(item => `
+        <div class="log-item">
+          <div class="log-meta">
+            <span>${item.date} — <strong>${escapeHtml(item.agent)}</strong></span>
+            <span class="${item.statut === "Alerte" ? "statut-alerte" : "statut-ok"}">${escapeHtml(item.statut)}</span>
+          </div>
+          <div><strong>${escapeHtml(item.typeEvent)}</strong> : ${escapeHtml(item.details)}</div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const agent = document.getElementById("agent").value.trim();
+      const typeEvent = document.getElementById("typeEvent").value;
+      const statut = document.getElementById("statut").value;
+      const details = document.getElementById("details").value.trim();
+      if (!agent || !details) return;
+
+      const logs = getLogs();
+      logs.unshift({
+        date: new Date().toLocaleString("fr-FR"),
+        agent,
+        typeEvent,
+        statut,
+        details
+      });
+      saveLogs(logs);
+      renderLogs();
+      document.getElementById("details").value = "";
+    });
+
+    exportBtn.addEventListener("click", () => {
+      const logs = getLogs();
+      if (!logs.length) return;
+      const rows = [["Date", "Agent", "Type", "Statut", "Details"]];
+      logs.forEach(l => rows.push([l.date, l.agent, l.typeEvent, l.statut, l.details]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "main-courante-poste-securite.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderLogs();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+        </html>
         
